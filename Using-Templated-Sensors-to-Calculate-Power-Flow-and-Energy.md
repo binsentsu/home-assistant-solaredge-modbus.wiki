@@ -9,6 +9,49 @@ The following are examples of templated sensors to calculate power and energy in
 
 Templated sensors should be entered in your `configuration.yaml` file, and home assistant reloaded.
 
+# Single inverter, single meter at grid import / export point
+
+The following sensors allow derivation of the right values for the [Tesla Style Power Card](https://github.com/reptilex/tesla-style-solar-power-card)
+
+![](https://user-images.githubusercontent.com/22492406/136540341-be7005ed-4dae-479b-9ec3-22b84ed9b52f.png)
+
+```
+sensor:                                                                         
+  - platform: template                                                          
+    sensors:
+      power_grid_import:                                                    
+        friendly_name: "Power - Grid Import"                                    
+        unit_of_measurement: "W"    
+        # Grid import to loads is negative values of import / export meter
+        value_template: "{{ (states('sensor.solaredge_modbus_m1_ac_power') | float | min(0) | abs()) }}"
+      power_grid_export:                                                     
+        friendly_name: "Power - Grid Export"                                    
+        unit_of_measurement: "W"   
+        # Grid export is positive values of import / export meter
+        value_template: "{{ states('sensor.solaredge_modbus_m1_ac_power') | float | max(0) }}"                                                                                                                                                   
+      power_consumption:                                                  
+        friendly_name: "Power - Consumption"                                    
+        unit_of_measurement: "W"       
+        # House consumption is inverter output minus import / export meter flow
+        value_template: "{{ (states('sensor.solaredge_modbus_ac_power') | float) - (states('sensor.solaredge_modbus_m1_ac_power') | float) }}"
+      power_self_consumption:                                            
+        friendly_name: "Power - Self Consumption"                               
+        unit_of_measurement: "W"           
+        # Self consumption of solar generation is inverter output, minus what is being exported to grid                                 
+        value_template: "{{ (states('sensor.solaredge_modbus_i1_ac_power') | float)) - states('sensor.power_grid_export') | float}}" 
+```
+
+The Tesla Style Power Card is configured like this:
+```
+type: custom:tesla-style-solar-power-card
+house_entity: sensor.power_consumption
+grid_entity: sensor.solaredge_modbus_m1_ac_power
+generation_entity: sensor.solaredge_modbus_ac_power
+grid_to_house_entity: sensor.power_grid_import
+generation_to_grid_entity: sensor.power_grid_export
+generation_to_house_entity: sensor.power_self_consumption
+```
+
 # Single inverter, single battery, single meter at grid import / export point
 
 The following sensors allow derivation of the right values for both the [Tesla Style Power Card](https://github.com/reptilex/tesla-style-solar-power-card) and the Home Assistant Energy Dashboard
