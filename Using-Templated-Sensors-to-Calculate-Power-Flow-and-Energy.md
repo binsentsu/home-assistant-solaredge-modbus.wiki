@@ -9,6 +9,8 @@ The following are examples of templated sensors to calculate power and energy in
 
 Templated sensors should be entered in your `configuration.yaml` file, and home assistant reloaded.
 
+Note that in all of the following templates, the integration prefix has been changed from the default "solaredge" to "solaredge_modbus". When adding / configuring the integration, you should either change the prefix to "solaredge_modbus", or modify the template sensors to just be "solaredge" instead of "solaredge_modbus".
+
 # Single inverter, single meter at grid import / export point
 
 The following sensors allow derivation of the right values for the [Tesla Style Power Card](https://github.com/reptilex/tesla-style-solar-power-card)
