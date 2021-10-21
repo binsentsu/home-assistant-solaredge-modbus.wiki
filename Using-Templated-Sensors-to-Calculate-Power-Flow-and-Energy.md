@@ -13,7 +13,7 @@ Templated sensors should be entered in your `configuration.yaml` file, and home 
 
 The following sensors allow derivation of the right values for the [Tesla Style Power Card](https://github.com/reptilex/tesla-style-solar-power-card)
 
-![](https://user-images.githubusercontent.com/22492406/136540341-be7005ed-4dae-479b-9ec3-22b84ed9b52f.png)
+![](https://user-images.githubusercontent.com/26391061/138238897-251582ba-03b0-4127-89e2-323b4f97b477.png)
 
 ```
 sensor:                                                                         
@@ -38,7 +38,7 @@ sensor:
         friendly_name: "Power - Self Consumption"                               
         unit_of_measurement: "W"           
         # Self consumption of solar generation is inverter output, minus what is being exported to grid                                 
-        value_template: "{{ (states('sensor.solaredge_modbus_i1_ac_power') | float)) - states('sensor.power_grid_export') | float}}" 
+        value_template: "{{ (states('sensor.solaredge_modbus_ac_power') | float)) - states('sensor.power_grid_export') | float}}" 
 ```
 
 The Tesla Style Power Card is configured like this:
