@@ -2,8 +2,8 @@ Being able to control the battery charge / discharge mode like this opens up man
 
 - Set mode to "Off" during periods of cheap import rate, saving the energy for periods of high import rate. Also this mode can be used to avoid discharging the house battery during a period of high demand e.g. while charging an EV.
 - Set mode to "Charge from PV and AC" during periods of negative import rate to get paid to charge it!
-- Set mode to "Maximise export" during periods of high export rates to stabilise grid and get maximum income from the energy being exported.
-- Set mode to "Maximise self consumption" at all other times to have the inverter automatically balance PV, battery and load.
+- Set mode to "Maximize export" during periods of high export rates to stabilise grid and get maximum income from the energy being exported.
+- Set mode to "Maximize self consumption" at all other times to have the inverter automatically balance PV, battery and load.
 
 An automation can be created to change battery profile like this
 
