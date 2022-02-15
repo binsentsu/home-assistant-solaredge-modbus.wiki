@@ -25,22 +25,22 @@ sensor:
         friendly_name: "Power - Grid Import"                                    
         unit_of_measurement: "W"    
         # Grid import to loads is negative values of import / export meter
-        value_template: "{{ (states('sensor.solaredge_modbus_m1_ac_power') | float | min(0) | abs()) }}"
+        value_template: "{{ min(states('sensor.solaredge_modbus_m1_ac_power') | float(0), 0]) | abs() }}"
       power_grid_export:                                                     
         friendly_name: "Power - Grid Export"                                    
         unit_of_measurement: "W"   
         # Grid export is positive values of import / export meter
-        value_template: "{{ states('sensor.solaredge_modbus_m1_ac_power') | float | max(0) }}"                                                                                                                                                   
+        value_template: "{{ max([states('sensor.solaredge_modbus_m1_ac_power') | float(0), 0]) }}"                                                                                                                                                   
       power_consumption:                                                  
         friendly_name: "Power - Consumption"                                    
         unit_of_measurement: "W"       
         # House consumption is inverter output minus import / export meter flow
-        value_template: "{{ (states('sensor.solaredge_modbus_ac_power') | float) - (states('sensor.solaredge_modbus_m1_ac_power') | float) }}"
+        value_template: "{{ (states('sensor.solaredge_modbus_ac_power') | float(0)) - (states('sensor.solaredge_modbus_m1_ac_power') | float(0)) }}"
       power_self_consumption:                                            
         friendly_name: "Power - Self Consumption"                               
         unit_of_measurement: "W"           
         # Self consumption of solar generation is inverter output, minus what is being exported to grid                                 
-        value_template: "{{ (states('sensor.solaredge_modbus_ac_power') | float)) - states('sensor.power_grid_export') | float}}" 
+        value_template: "{{ (states('sensor.solaredge_modbus_ac_power') | float(0))) - states('sensor.power_grid_export') | float(0) }}" 
 ```
 
 The Tesla Style Power Card is configured like this:
@@ -66,60 +66,50 @@ sensor:
     sensors:  
       power_battery_charging:                                                   
         friendly_name: "Power - Battery Charging"                               
-        unit_of_measurement: "W"
-        # Battery charging is the positive values of battery1_power                                                
-        value_template: "{{ states('sensor.solaredge_modbus_battery1_power') | float | max(0) }}"
+        unit_of_measurement: "W"                                                
+        value_template: "{{ max([states('sensor.solaredge_modbus_battery1_power') | float(0), 0]) | abs() }}"
       power_battery_discharging:                                                
         friendly_name: "Power - Battery Discharging"                            
-        unit_of_measurement: "W"    
-        # Battery discharging is the negative values of battery1_power                                             
-        value_template: "{{ states('sensor.solaredge_modbus_battery1_power') | float | min(0) | abs() }}"
+        unit_of_measurement: "W"                                                
+        value_template: "{{ min([states('sensor.solaredge_modbus_battery1_power') | float(0), 0]) | abs() }}"
       power_battery_charging_ac:                                                
         friendly_name: "Power - Battery Charging from AC"                       
-        unit_of_measurement: "W"
-        # Battery is charging from AC when inverter AC power is negative                                           
-        value_template: "{{ states('sensor.solaredge_modbus_ac_power') | float | min(0) | abs() }}"
+        unit_of_measurement: "W"                                                
+        value_template: "{{ min([states('sensor.solaredge_modbus_ac_power') | float(0), 0]) | abs() }}"
       power_battery_charging_solar:                                             
         friendly_name: "Power - Battery Charging from Solar"                    
-        unit_of_measurement: "W"
-        # Battery charging from solar is the overall battery charging value minus what is coming from AC                                                   
-        value_template: "{{ (states('sensor.power_battery_charging') | float) - (states('sensor.power_battery_charging_ac') | float) }}"
+        unit_of_measurement: "W"                                                
+        value_template: "{{ (states('sensor.power_battery_charging') | float(0)) - (states('sensor.power_battery_charging_ac') | float(0)) }}"
                                                                                 
       power_grid_import:                                                        
         friendly_name: "Power - Grid Import"                                    
-        unit_of_measurement: "W"
-        # Grid import to loads is negative values of import / export meter power minus what is going into the battery
-        value_template: "{{ (states('sensor.solaredge_modbus_m1_ac_power') | float | min(0) | abs()) - (states('sensor.power_battery_charging_ac') | float) }}"
+        unit_of_measurement: "W"                                                
+        value_template: "{{ (min([states('sensor.solaredge_modbus_m1_ac_power') | float(0), 0]) | abs()) - (states('sensor.power_battery_charging_ac') | float(0)) }}"
       power_grid_export:                                                        
         friendly_name: "Power - Grid Export"                                    
-        unit_of_measurement: "W"  
-        # Grid export is positive values of import / export meter power                                  
-        value_template: "{{ states('sensor.solaredge_modbus_m1_ac_power') | float | max(0) }}"
+        unit_of_measurement: "W"                                                
+        value_template: "{{ max([states('sensor.solaredge_modbus_m1_ac_power') | float(0), 0]) | abs() }}"
                                                                                 
       power_solar_generation:                                                   
         friendly_name: "Power - Solar Generation"                               
-        unit_of_measurement: "W"        
-        # Solar generation is positive values of inverter output, plus what is going into the battery from solar, minus what is discharging from the battery                              
-        value_template: "{{ (states('sensor.solaredge_modbus_ac_power') | float | max(0)) + (states('sensor.power_battery_charging_solar') | float) - (states('sensor.power_battery_discharging') | float) }}"
+        unit_of_measurement: "W"                                                
+        value_template: "{{ max([states('sensor.solaredge_modbus_ac_power') | float(0), 0]) + (states('sensor.power_battery_charging_solar') | float(0)) - (states('sensor.power_battery_discharging') | float(0)) }}"
                                                                                 
       power_consumption:                                                        
         friendly_name: "Power - Consumption"                                    
-        unit_of_measurement: "W"
-        # House consumption is positive values of inverter output minus import / export meter flow                               
-        value_template: "{{ (states('sensor.solaredge_modbus_ac_power') | float | max(0)) - (states('sensor.solaredge_modbus_m1_ac_power') | float) }}"
+        unit_of_measurement: "W"                                                
+        value_template: "{{ max([states('sensor.solaredge_modbus_ac_power') | float(0), 0]) - states('sensor.solaredge_modbus_m1_ac_power') | float(0) }}"
       power_self_consumption:                                                   
         friendly_name: "Power - Self Consumption"                               
-        unit_of_measurement: "W"
-        # Self consumption of solar generation is positive values of inverter output, minus what is coming from the battery and what is being exported to grid
-        value_template: "{{ (states('sensor.solaredge_modbus_ac_power') | float | max(0)) - (states('sensor.power_battery_discharging') | float) - states('sensor.power_grid_export') | float}}"
+        unit_of_measurement: "W"                                                
+        value_template: "{{ max([states('sensor.solaredge_modbus_ac_power') | float(0), 0]) - (states('sensor.power_battery_discharging') | float(0)) - states('sensor.power_grid_export') | float(0) }}"
                                                                                 
       energy_solar_generation:                                                  
         friendly_name: "Energy - Solar Generation"                              
-        unit_of_measurement: "kWh"
-        # Solar energy is the energy produced by the inverter, minus what has discharged from the battery plus what has charged into the battery from the solar
-        value_template: "{{ (states('sensor.solaredge_modbus_ac_energy_kwh') | float) - (states('sensor.energy_battery_discharged') | float) + (states('sensor.energy_battery_charged_solar') | float) }}"
+        unit_of_measurement: "kWh"                                              
+        value_template: "{{ (states('sensor.solaredge_modbus_ac_energy_kwh') | float(0)) - (states('sensor.energy_battery_discharged') | float(0)) + (states('sensor.energy_battery_charged_solar') | float(0)) }}"
         availability_template: "{{ states('sensor.solaredge_modbus_ac_energy_kwh') not in ['unknown', 'unavailable'] }}"
-                                                                                
+                                    
   - platform: integration
     # Integrate the battery charging power flow to get energy                                                       
     name: energy_battery_charged                                                
