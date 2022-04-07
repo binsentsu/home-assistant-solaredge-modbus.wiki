@@ -25,7 +25,7 @@ sensor:
         friendly_name: "Power - Grid Import"                                    
         unit_of_measurement: "W"    
         # Grid import to loads is negative values of import / export meter
-        value_template: "{{ min(states('sensor.solaredge_modbus_m1_ac_power') | float(0), 0]) | abs() }}"
+        value_template: "{{ min([states('sensor.solaredge_modbus_m1_ac_power') | float(0), 0]) | abs() }}"
       power_grid_export:                                                     
         friendly_name: "Power - Grid Export"                                    
         unit_of_measurement: "W"   
