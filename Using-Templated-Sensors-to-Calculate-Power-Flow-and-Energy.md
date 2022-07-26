@@ -40,7 +40,7 @@ sensor:
         friendly_name: "Power - Self Consumption"                               
         unit_of_measurement: "W"           
         # Self consumption of solar generation is inverter output, minus what is being exported to grid                                 
-        value_template: "{{ (states('sensor.solaredge_modbus_ac_power') | float(0))) - states('sensor.power_grid_export') | float(0) }}" 
+        value_template: "{{ (states('sensor.solaredge_modbus_ac_power') | float(0)) - states('sensor.power_grid_export') | float(0) }}" 
 ```
 
 The Tesla Style Power Card is configured like this:
